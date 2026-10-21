@@ -13,8 +13,10 @@ nghttp2 and the rest) itself.
 mkdir api && cd api
 zig init
 rm src/root.zig
-zig fetch --save git+https://github.com/xuckless/anole#<tag or commit>
+zig fetch --save git+https://github.com/xuckless/anole#v0.1.0
 ```
+
+(`#v0.1.0` is the release; a later tag or a commit works the same way.)
 
 Replace the `build.zig` that `zig init` wrote with this one:
 
@@ -32,7 +34,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB and Redis (the
-[build flags](https://github.com/xuckless/anole/blob/ed79391e40e6d737e34bf7a0c9369936cd2094b3/README.md#build-flags)).
+[build flags](https://github.com/xuckless/anole/blob/3fa13f908d3d67d746ac0f6a1b31f004f1182dca/README.md#build-flags)).
 
 And `src/main.zig`:
 
