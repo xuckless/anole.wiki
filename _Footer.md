@@ -1,0 +1,1 @@
+These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`2518e5b`](https://github.com/xuckless/anole/commit/2518e5b427fd8e637a2beac17984c1c546cf327b)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
