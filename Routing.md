@@ -218,7 +218,7 @@ One cache for several routes is `app.responseCache`, used through `with`,
 `group` or `use`, and invalidated when what it serves changes:
 
 ```zig
-const App = struct { db: *anole.pg.Db, pages: *anole.middleware.ResponseCache };
+const App = struct { db: *anole.pg.Client, pages: *anole.middleware.ResponseCache };
 
 state.pages = app.responseCache(.{ .ttl = .fromSeconds(60), .name = "pages" });
 app.with(.{state.pages}).get("/posts/:id", showPost);
@@ -658,7 +658,7 @@ returns.
 For several calls at once, use `req.io.concurrent` and await each future, or
 cancel it on the way out after an error. Those tasks may run on other
 executors and the request's arena is not thread-safe, so give each one memory
-of its own. [examples/io](https://github.com/xuckless/anole/blob/a502d81d51051dad7603ab5f12c7b1edc956382a/examples/io/main.zig) makes two outbound
+of its own. [examples/io](https://github.com/xuckless/anole/blob/1eb482f04c929d71bd62ba07c03e434cbf97162f/examples/io/main.zig) makes two outbound
 requests in parallel this way and reads files through the `Io`
 (`zig build run-io`).
 
