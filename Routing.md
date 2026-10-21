@@ -77,7 +77,7 @@ listed in two groups is two copies. To share one, take a handle with
 `app.middleware(value)` (one copy, owned by the server) and list the handle:
 
 ```zig
-const sessions = app.middleware(anole.session.Middleware.init(.{ .key = key }));
+const sessions = app.middleware(try anole.session.Middleware.init(.{ .key = key }));
 app.group("", .{sessions}).get("/me", me);
 app.group("", .{ sessions, anole.auth.csrf.Middleware.init(.{}) }).post("/notes", addNote);
 ```
@@ -153,7 +153,9 @@ app.use(Timing{});
 
 ### Built-in middleware
 
-`anole.middleware` holds the HTTP core's, and `ResponseCache`:
+`anole.middleware` holds the HTTP core's, and `ResponseCache`. Sessions,
+CSRF, auth and rate limits have their own namespaces (`anole.session`,
+`anole.auth`, `anole.ratelimit`); see [Auth](Auth).
 
 | Middleware | What it does |
 | --- | --- |
@@ -161,7 +163,6 @@ app.use(Timing{});
 | `Logger.init()` | One access-log line per request at `info`, scope `access`: method, path, status or error, time, client, request ID. |
 | `Compress.init()` | Sets `res.compress` on every response; see [Compression](#compression). |
 | `Cors.init(.{})` | CORS for browsers: any origin by default, preflights answered with 204; see [CORS](#cors). |
-| `Session.init(.{ .secret_key = ... })` | `req.session` in a signed, not encrypted, cookie. Returns an error union. |
 | `ResponseCache` | Whole responses kept per executor and answered from memory; see [Response cache](#response-cache). |
 
 ```zig
@@ -658,7 +659,7 @@ returns.
 For several calls at once, use `req.io.concurrent` and await each future, or
 cancel it on the way out after an error. Those tasks may run on other
 executors and the request's arena is not thread-safe, so give each one memory
-of its own. [examples/io](https://github.com/xuckless/anole/blob/1eb482f04c929d71bd62ba07c03e434cbf97162f/examples/io/main.zig) makes two outbound
+of its own. [examples/io](https://github.com/xuckless/anole/blob/72aff7d0aae2a641933fbc3c7e3c7ab0bd6dc492/examples/io/main.zig) makes two outbound
 requests in parallel this way and reads files through the `Io`
 (`zig build run-io`).
 

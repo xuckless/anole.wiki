@@ -852,7 +852,7 @@ handlers see. The two combine: the PROXY header sets the peer, and
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/1eb482f04c929d71bd62ba07c03e434cbf97162f/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/72aff7d0aae2a641933fbc3c7e3c7ab0bd6dc492/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
@@ -871,7 +871,7 @@ listener that is not built fails with `error.TlsNotBuilt` or
 
 `app.router` and `app.server` are the HTTP core's router and server
 (src/http/core, adapted from dusty), and `anole.http` is that core, with TLS
-already on BoringSSL (`anole.http.dusty_module` has whatever it does not
+already on BoringSSL (`anole.http.core` has whatever it does not
 re-export). You can skip `Server` and drive the core yourself:
 
 ```zig
