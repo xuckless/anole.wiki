@@ -17,8 +17,8 @@ Start with [Getting Started](Getting-Started), then read the guide for what you 
 | [Observability](Observability) | Access logs, Prometheus metrics, OpenTelemetry tracing, health checks. |
 | [From Fiber](From-Fiber) | Fiber's API next to Anole's. |
 
-Also in the repository: the [README](https://github.com/xuckless/anole#readme) (features, build flags, benchmarks),
+Also in the repository: the [README](https://github.com/xuckless/anole#readme) (features, build flags),
 [CHANGELOG.md](https://github.com/xuckless/anole/blob/main/CHANGELOG.md), [SECURITY.md](https://github.com/xuckless/anole/blob/main/SECURITY.md)
 and the [examples](https://github.com/xuckless/anole/tree/main/examples).
 
-These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`72aff7d`](https://github.com/xuckless/anole/commit/72aff7d0aae2a641933fbc3c7e3c7ab0bd6dc492)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
+These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`73cff14`](https://github.com/xuckless/anole/commit/73cff1481455de1217320b77c146dda996bce07d)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.

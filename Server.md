@@ -852,7 +852,7 @@ handlers see. The two combine: the PROXY header sets the peer, and
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/72aff7d0aae2a641933fbc3c7e3c7ab0bd6dc492/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/73cff1481455de1217320b77c146dda996bce07d/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
