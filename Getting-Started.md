@@ -34,7 +34,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB and Redis (the
-[build flags](https://github.com/xuckless/anole/blob/d1dc8552a102c11e8d0cd66b2e1eff1efdf75578/README.md#build-flags)).
+[build flags](https://github.com/xuckless/anole/blob/a28d1efc5ec7b064b4493c802448818af3e75bda/README.md#build-flags)).
 
 And `src/main.zig`:
 

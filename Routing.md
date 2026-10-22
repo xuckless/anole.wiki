@@ -663,7 +663,7 @@ returns.
 For several calls at once, use `req.io.concurrent` and await each future, or
 cancel it on the way out after an error. Those tasks may run on other
 executors and the request's arena is not thread-safe, so give each one memory
-of its own. [examples/io](https://github.com/xuckless/anole/blob/d1dc8552a102c11e8d0cd66b2e1eff1efdf75578/examples/io/main.zig) makes two outbound
+of its own. [examples/io](https://github.com/xuckless/anole/blob/a28d1efc5ec7b064b4493c802448818af3e75bda/examples/io/main.zig) makes two outbound
 requests in parallel this way and reads files through the `Io`
 (`zig build run-io`).
 
