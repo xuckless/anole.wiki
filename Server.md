@@ -1144,7 +1144,7 @@ on Cloud Run it also lifts the 32 MiB request size limit of HTTP/1.1.
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/480fd095393537ed6c5d228b2b30f994cebbe751/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/1ddc2f75d9a37dfd0233df6a67e723beb4b695df/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
