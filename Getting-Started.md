@@ -13,10 +13,10 @@ nghttp2 and the rest) itself.
 mkdir api && cd api
 zig init
 rm src/root.zig
-zig fetch --save git+https://github.com/xuckless/anole#v0.1.0
+zig fetch --save git+https://github.com/xuckless/anole#v0.1.3
 ```
 
-(`#v0.1.0` is the release; a later tag or a commit works the same way.)
+(`#v0.1.3` is the latest release; a later tag or a commit works the same way.)
 
 Replace the `build.zig` that `zig init` wrote with this one:
 
@@ -34,7 +34,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB and Redis (the
-[build flags](https://github.com/xuckless/anole/blob/a28d1efc5ec7b064b4493c802448818af3e75bda/README.md#build-flags)).
+[build flags](https://github.com/xuckless/anole/blob/f8e8fc1ca175db7bdd76b5c247480cf4a8907326/README.md#build-flags)).
 
 And `src/main.zig`:
 
@@ -77,12 +77,15 @@ const std = @import("std");
 const anole = @import("anole");
 
 pub const std_options = anole.std_options;
+pub const panic = anole.panic;
 
 const Todo = struct { id: usize, title: []const u8, done: bool = false };
 const NewTodo = struct { title: []const u8 };
 
 const App = struct {
     gpa: std.mem.Allocator,
+    /// SHA-256 of the API key; the key itself is not kept.
+    api_key_digest: [32]u8,
     mutex: std.Io.Mutex = .init,
     todos: std.ArrayList(Todo) = .empty,
 
@@ -120,14 +123,22 @@ fn create(app: *App, req: *anole.Request, res: *anole.Response) !void {
     try res.json(todo);
 }
 
-fn requireKey(req: *anole.Request, _: *anole.Response, next: anole.Next) !void {
+fn sha256(text: []const u8) [32]u8 {
+    var d: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash(text, &d, .{});
+    return d;
+}
+
+fn requireKey(app: *App, req: *anole.Request, _: *anole.Response, next: anole.Next) !void {
     const key = req.headers.get("X-Api-Key") orelse return error.Unauthorized;
-    if (!std.mem.eql(u8, key, "secret")) return error.Forbidden;
+    // Constant time: how long the check takes says nothing about the key.
+    if (!std.crypto.timing_safe.eql([32]u8, sha256(key), app.api_key_digest)) return error.Forbidden;
     return next.call();
 }
 
 pub fn main(init: std.process.Init) !void {
-    var state: App = .{ .gpa = init.gpa };
+    const api_key = init.environ_map.get("API_KEY") orelse return error.NoApiKey;
+    var state: App = .{ .gpa = init.gpa, .api_key_digest = sha256(api_key) };
     defer state.deinit();
     var app = try anole.Server(App).init(init.gpa, .{ .errors = .json }, &state);
     defer app.deinit();
@@ -145,9 +156,10 @@ pub fn main(init: std.process.Init) !void {
 ```
 
 ```sh
-curl -H 'X-Api-Key: secret' -d '{"title":"write docs"}' localhost:3000/api/todos
+export API_KEY=$(openssl rand -base64 32)   # zig build run reads it
+curl -H "X-Api-Key: $API_KEY" -d '{"title":"write docs"}' localhost:3000/api/todos
 # {"id":1,"title":"write docs","done":false}
-curl -H 'X-Api-Key: secret' 'localhost:3000/api/todos?limit=10'
+curl -H "X-Api-Key: $API_KEY" 'localhost:3000/api/todos?limit=10'
 # [{"id":1,"title":"write docs","done":false}]
 curl localhost:3000/api/todos/1
 # {"error":"Unauthorized"}
@@ -181,7 +193,12 @@ What each piece does:
   `{"error":"..."}`; by default a request that sent or accepts JSON gets JSON
   and others get text.
 - **Middleware.** A function that takes `next` and calls `next.call()` to
-  go on, or returns an error or a `res.fail` answer to stop. `app.use` adds
+  go on, or returns an error or a `res.fail` answer to stop. Like a
+  handler, it may take the state first. Secrets such as the API key come
+  from the environment or a secret store, never from source, and are
+  compared in constant time (`std.crypto.timing_safe.eql`);
+  `anole.auth.apikey` issues and checks per-user keys
+  ([Auth](Auth#api-keys)). `app.use` adds
   middleware for every request (before the routes), and `app.group(prefix,
   .{...})` for the routes under a prefix. `app.with(.{...})` does the same
   without a prefix, for single routes.
@@ -360,12 +377,11 @@ pub fn main(init: std.process.Init) !void {
 
 **Stopping.** SIGTERM (or SIGINT) starts a drain: the listeners close,
 requests in flight finish, HTTP/2 and HTTP/3 clients get a GOAWAY and
-WebSockets a close, for up to 30 seconds (`.server = .{ .timeout = .{
-.shutdown = ... } }` in the options). Give the process manager at least
-that long before it kills.
+WebSockets a close, for up to 10 seconds (`.timeouts = .{ .shutdown = ... }`
+in the options). Give the process manager a little longer before it kills.
 
 **Behind a proxy** such as nginx or a cloud load balancer, set
-`.server = .{ .trusted_proxy_hops = 1 }` so `req.remote_address` is the
+`.proxy = .{ .trusted_hops = 1 }` so `req.remote_address` is the
 client's address from `X-Forwarded-For` rather than the proxy's
 ([Server](Server#behind-a-proxy)). Anole serves TLS, HTTP/2 and
 HTTP/3 itself, so a proxy is optional.
@@ -416,8 +432,9 @@ ENTRYPOINT ["/api"]
 
 Listen on `":3000"`, not `127.0.0.1`, which inside a container is
 unreachable from outside it. `docker stop` waits 10 seconds before it kills,
-less than the drain: use `docker stop -t 40` (or `stop_grace_period` in
-Compose), or shorten `timeout.shutdown`. An image without CA certificates
+the same as the drain: give the container a little more (`docker stop -t 15`,
+or `stop_grace_period: 15s` in Compose). Kubernetes' default grace period
+(30 s) is enough. An image without CA certificates
 (`distroless/cc` has them; `debian:*-slim` needs the `ca-certificates`
 package) cannot make outbound HTTPS calls.
 

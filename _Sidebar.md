@@ -11,3 +11,5 @@
 - [Auth](Auth)
 - [Observability](Observability)
 - [From Fiber](From-Fiber)
+- [Migrating](Migrating)
+- [C ABI](C-ABI)

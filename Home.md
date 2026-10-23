@@ -16,9 +16,11 @@ Start with [Getting Started](Getting-Started), then read the guide for what you 
 | [Auth](Auth) | JWT, OIDC sign-in, sessions, CSRF, API keys, roles and rate limits. |
 | [Observability](Observability) | Access logs, Prometheus metrics, OpenTelemetry tracing, health checks. |
 | [From Fiber](From-Fiber) | Fiber's API next to Anole's. |
+| [Migrating](Migrating) | What changes between releases and how to update an app. |
+| [C ABI](C-ABI) | The C ABI that Node, Python and other languages build on. |
 
 Also in the repository: the [README](https://github.com/xuckless/anole#readme) (features, build flags),
 [CHANGELOG.md](https://github.com/xuckless/anole/blob/main/CHANGELOG.md), [SECURITY.md](https://github.com/xuckless/anole/blob/main/SECURITY.md)
 and the [examples](https://github.com/xuckless/anole/tree/main/examples).
 
-These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`a28d1ef`](https://github.com/xuckless/anole/commit/a28d1efc5ec7b064b4493c802448818af3e75bda)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
+These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`f8e8fc1`](https://github.com/xuckless/anole/commit/f8e8fc1ca175db7bdd76b5c247480cf4a8907326)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
