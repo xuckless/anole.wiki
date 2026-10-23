@@ -7,14 +7,23 @@ Start with [Getting Started](Getting-Started), then read the guide for what you 
 | --- | --- |
 | [Getting Started](Getting-Started) | Install Zig, add Anole, write and run a first app. |
 | [Routing](Routing) | Routes, parameters, middleware, requests and responses, errors. |
+| [Validation](Validation) | Field rules, req.bind and 422 problem+json answers, typed handler inputs. |
 | [Server](Server) | Listeners, TLS, HTTP/2 and HTTP/3, limits, timeouts, drain and restarts. |
+| [Config](Config) | Typed settings, .env files, environment and deployment modes, trusted proxies. |
 | [WebSocket](WebSocket) | WebSocket over HTTP/1.1, HTTP/2 and HTTP/3; the loop and callback APIs. |
 | [WebTransport](WebTransport) | WebTransport sessions, streams and datagrams over HTTP/3. |
 | [gRPC](gRPC) | gRPC services, gRPC-Web, Connect and JSON transcoding. |
 | [Clients](Clients) | Outbound HTTP/1.1, HTTP/2, HTTP/3 and gRPC from a handler. |
 | [Database](Database) | PostgreSQL, SQLite, MongoDB and Redis, and the opt-in caches. |
+| [Messaging](Messaging) | Message brokers: NATS (publish, request/reply, handlers, JetStream) and Kafka. |
+| [Resilience](Resilience) | Retries, retry throttling and circuit breakers for clients, databases and brokers. |
 | [Auth](Auth) | JWT, OIDC sign-in, sessions, CSRF, API keys, roles and rate limits. |
 | [Observability](Observability) | Access logs, Prometheus metrics, OpenTelemetry tracing, health checks. |
+| [Logging](Logging) | JSON Lines and text logs, request logs, redaction. |
+| [Console](Console) | The live console: anole console, c + Enter in development, commands, the control socket. |
+| [Testing](Testing) | anole.testing: an in-memory client for routes and middleware. |
+| [OpenAPI](OpenAPI) | OpenAPI 3.1 documents from typed routes, validator rules and gRPC services; /docs and zig build openapi. |
+| [Templates](Templates) | The anole command line: anole new and anole init, the project templates. |
 | [From Fiber](From-Fiber) | Fiber's API next to Anole's. |
 | [Migrating](Migrating) | What changes between releases and how to update an app. |
 | [C ABI](C-ABI) | The C ABI that Node, Python and other languages build on. |
@@ -23,4 +32,4 @@ Also in the repository: the [README](https://github.com/xuckless/anole#readme) (
 [CHANGELOG.md](https://github.com/xuckless/anole/blob/main/CHANGELOG.md), [SECURITY.md](https://github.com/xuckless/anole/blob/main/SECURITY.md)
 and the [examples](https://github.com/xuckless/anole/tree/main/examples).
 
-These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`0f26d0c`](https://github.com/xuckless/anole/commit/0f26d0c3fffc916454a9defbb69ac787c5f463ab)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
+These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`cbde14b`](https://github.com/xuckless/anole/commit/cbde14beb21b4e5f3cadf8983191b6f8647a8682)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
