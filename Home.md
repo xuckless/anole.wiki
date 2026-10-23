@@ -23,4 +23,4 @@ Also in the repository: the [README](https://github.com/xuckless/anole#readme) (
 [CHANGELOG.md](https://github.com/xuckless/anole/blob/main/CHANGELOG.md), [SECURITY.md](https://github.com/xuckless/anole/blob/main/SECURITY.md)
 and the [examples](https://github.com/xuckless/anole/tree/main/examples).
 
-These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`f8e8fc1`](https://github.com/xuckless/anole/commit/f8e8fc1ca175db7bdd76b5c247480cf4a8907326)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.
+These pages are copied from [`docs/`](https://github.com/xuckless/anole/tree/main/docs) in the repository (commit [`54fd87f`](https://github.com/xuckless/anole/commit/54fd87f4787896169b94bc5d1625f18b7ead82b9)). To change one, edit the file in `docs/` and open a pull request; edits made here are overwritten.

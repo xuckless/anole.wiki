@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/f8e8fc1ca175db7bdd76b5c247480cf4a8907326/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/54fd87f4787896169b94bc5d1625f18b7ead82b9/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/f8e8fc1ca175db7bdd76b5c247480cf4a8907326/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/54fd87f4787896169b94bc5d1625f18b7ead82b9/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/f8e8fc1ca175db7bdd76b5c247480cf4a8907326/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/54fd87f4787896169b94bc5d1625f18b7ead82b9/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
