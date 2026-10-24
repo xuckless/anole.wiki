@@ -50,7 +50,9 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB and Redis (the
-[build flags](https://github.com/xuckless/anole/blob/1ddc2f75d9a37dfd0233df6a67e723beb4b695df/README.md#build-flags)).
+[build flags](https://github.com/xuckless/anole/blob/5bd87ca666f686210bacf6749f0a9d3d39eb1f09/README.md#build-flags)); `.features = .{ .postgres = false }`
+turns single features on or off over the preset, like Anole's own
+`-D<feature>` flags.
 
 And `src/main.zig`:
 
@@ -520,13 +522,17 @@ or `stop_grace_period: 15s` in Compose). Kubernetes' default grace period
 (`distroless/cc` has them; `debian:*-slim` needs the `ca-certificates`
 package) cannot make outbound HTTPS calls.
 
+**Not HTTP?** A game server, a line protocol or a custom RPC can run in the
+same process on the same listeners: `app.tcp(":7000", Handler, .{})` and
+`app.udp(":7001", Handler, .{})`. See [Net](Net).
+
 ## Next
 
 - [Routing](Routing): routes, middleware, requests, responses,
   errors, limits.
 - [Server](Server): listeners, TLS, HTTP/2 and HTTP/3, draining,
   restarts.
-- [WebSocket](WebSocket), [WebTransport](WebTransport), [gRPC](gRPC),
+- [WebSocket](WebSocket), [WebTransport](WebTransport), [Net](Net) (raw TCP and UDP), [gRPC](gRPC),
   [Clients](Clients) (outbound HTTP from a handler with
   `anole.client(req)`), [Database](Database) (PostgreSQL, SQLite,
   MongoDB, Redis), [Auth](Auth) (JWT, sessions, CSRF, API keys,
