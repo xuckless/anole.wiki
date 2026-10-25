@@ -29,10 +29,10 @@ nghttp2 and the rest) itself.
 mkdir api && cd api
 zig init
 rm src/root.zig
-zig fetch --save git+https://github.com/xuckless/anole#v0.3.1
+zig fetch --save git+https://github.com/xuckless/anole#v0.4.0
 ```
 
-(`#v0.3.1` is the latest release; a later tag or a commit works the same way.)
+(`#v0.4.0` is the latest release; a later tag or a commit works the same way.)
 
 Replace the `build.zig` that `zig init` wrote with this one:
 
@@ -49,8 +49,8 @@ pub fn build(b: *std.Build) void {
 
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
-`.profile = .web` leaves out HTTP/3, gRPC, MongoDB and Redis (the
-[build flags](https://github.com/xuckless/anole/blob/5bd87ca666f686210bacf6749f0a9d3d39eb1f09/README.md#build-flags)); `.features = .{ .postgres = false }`
+`.profile = .web` leaves out HTTP/3, gRPC, MongoDB, Redis, NATS and Kafka (the
+[build flags](https://github.com/xuckless/anole/blob/ddac47cd3b2c1120aa52ff31a816981b1d6afc06/README.md#build-flags)); `.features = .{ .postgres = false }`
 turns single features on or off over the preset, like Anole's own
 `-D<feature>` flags.
 
@@ -387,7 +387,7 @@ pub fn main(init: std.process.Init) !void {
 ```
 
 gRPC runs over HTTP/2, which `listen` serves in cleartext (h2c) beside
-HTTP/1.1, and `listenTls` over TLS. The same route also answers gRPC-Web
+HTTP/1.1, and `listenTls` over TLS and over HTTP/3. The same route also answers gRPC-Web
 and Buf's Connect protocol, so plain curl can call it:
 
 ```sh
@@ -483,7 +483,7 @@ Wants=network-online.target
 ExecStart=/usr/local/bin/api
 DynamicUser=yes
 Restart=on-failure
-# Longer than the drain (30 s by default).
+# Longer than the drain (10 s by default).
 TimeoutStopSec=40
 # For ports below 1024:
 # AmbientCapabilities=CAP_NET_BIND_SERVICE
@@ -526,6 +526,12 @@ package) cannot make outbound HTTPS calls.
 same process on the same listeners: `app.tcp(":7000", Handler, .{})` and
 `app.udp(":7001", Handler, .{})`. See [Net](Net).
 
+**AWS Lambda.** The same `main` runs as a Lambda function: add
+`.lambda = .{}` to `addApp` in `build.zig`, run `zig build lambda`, and
+upload `zig-out/lambda/api-arm64.zip` with the `provided.al2023` runtime.
+`listen` then serves invocations from the Lambda Runtime API instead of
+opening a port. See [Lambda](Lambda).
+
 ## Next
 
 - [Routing](Routing): routes, middleware, requests, responses,
@@ -538,4 +544,13 @@ same process on the same listeners: `app.tcp(":7000", Handler, .{})` and
   MongoDB, Redis), [Auth](Auth) (JWT, sessions, CSRF, API keys,
   rate limits), [Observability](Observability) (metrics, tracing,
   health checks).
-- [From Fiber](From-Fiber): Fiber's API next to Anole's.
+- [Realtime](Realtime) (server-sent events and database changes),
+  [Jobs](Jobs), [Cron](Cron) and [Webhooks](Webhooks)
+  (work outside a request), [Messaging](Messaging) (NATS, Kafka),
+  [Storage](Storage) (S3) and [Email](Email) (SMTP).
+- [Config](Config), [Validation](Validation),
+  [Testing](Testing), [OpenAPI](OpenAPI) and
+  [Console](Console): settings, input checks, tests, API documents
+  and the live console.
+- [From Fiber](From-Fiber): Fiber's API next to Anole's;
+  [Migrating](Migrating): what changes between releases.
