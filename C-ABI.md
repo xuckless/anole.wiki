@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/ddac47cd3b2c1120aa52ff31a816981b1d6afc06/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/f4954f7fe59ed336a373016707319438d397496f/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/ddac47cd3b2c1120aa52ff31a816981b1d6afc06/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/f4954f7fe59ed336a373016707319438d397496f/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/ddac47cd3b2c1120aa52ff31a816981b1d6afc06/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/f4954f7fe59ed336a373016707319438d397496f/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -100,8 +100,10 @@ are captured and show in `/logs` as `stdout` and `stderr`.
 | `anole_console_report` | `ANOLE_E_INVALID` (more than 32, a bad name or unit) |
 | `anole_console_log` | `ANOLE_OK`, also when nothing is kept |
 
-`anole_console_log` keeps the record for `/logs` only; the request handle
-argument is accepted and not yet used to attach the request id.
+`anole_console_log` keeps the record for `/logs` only. Given a request's
+handle, the record carries that request's id and route pattern, so `/logs`
+shows the id and its `route=` filter finds it; a handle no longer owed, or a
+gRPC call's, tags nothing.
 
 ## Rules
 
@@ -1701,7 +1703,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/ddac47cd3b2c1120aa52ff31a816981b1d6afc06/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/f4954f7fe59ed336a373016707319438d397496f/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
