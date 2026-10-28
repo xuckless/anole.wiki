@@ -1040,7 +1040,8 @@ ExecStop=/bin/sh -c 'kill -TERM $MAINPID; while kill -0 $MAINPID 2>/dev/null; do
 # The default: a stop signals every process of the service, an old one
 # still draining after a restart too.
 KillMode=control-group
-# Longer than the drain (timeouts.shutdown, 10 s).
+# Longer than the drain (timeouts.shutdown, 10 s; with a job queue, also
+# longer than its drain_timeout + 3 s, see jobs.md).
 TimeoutStopSec=20
 Sockets=anole-http.socket anole-https.socket anole-h3.socket
 
@@ -1177,7 +1178,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/f4954f7fe59ed336a373016707319438d397496f/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/c545859f022751979903fceab51be8bfcba8d6d6/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
