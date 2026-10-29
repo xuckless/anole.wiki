@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/f7c4ebf70a140b4e8c0ffee36474ec9c7df464bd/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/6a3f4f32e19ef368c660b409840c36d070254b06/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/f7c4ebf70a140b4e8c0ffee36474ec9c7df464bd/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/6a3f4f32e19ef368c660b409840c36d070254b06/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/f7c4ebf70a140b4e8c0ffee36474ec9c7df464bd/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/6a3f4f32e19ef368c660b409840c36d070254b06/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -1616,8 +1616,14 @@ PostgreSQL) the inserts are calls on that transaction, in order with its
 others, and commit with it; the answer is then the transaction's
 `ANOLE_EV_DB_RESULT`, a table with the columns `id` and `inserted`. Unique
 jobs (`ANOLE_JOB_F_UNIQUE`, `unique_key`, `unique_period_ms`,
-`unique_scope`) answer the existing job's id with `inserted` 0. A request's
-`traceparent` is not carried (the ABI has no request context to read it from).
+`unique_scope`) answer the existing job's id with `inserted` 0. With
+`opts.req` the jobs carry that request's trace context in their `meta`: its
+span when the server traces it, else the caller's `traceparent` header as it
+came (every trace flag kept), and the caller's `tracestate`, unless a job's
+`meta_json` sets its own `traceparent`; `ANOLE_EV_JOB` hands it back as
+`traceparent`. The context is read during the call, so enqueue before
+answering: a request already answered (or answered by an overlapping call,
+rule 2) adds none. Nothing is copied for requests that never enqueue.
 
 **Workers.** `anole_jobs_work` (before the server starts) registers a worker
 for a queue and some kinds (none: every kind of the queue); no two workers
@@ -1703,7 +1709,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/f7c4ebf70a140b4e8c0ffee36474ec9c7df464bd/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/6a3f4f32e19ef368c660b409840c36d070254b06/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
