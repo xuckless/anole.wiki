@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/11906ae3862d8b13836880eeca248a32ae1554f5/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/08399a4e7c51d7f6d28408fea054473764d2682b/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/11906ae3862d8b13836880eeca248a32ae1554f5/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/08399a4e7c51d7f6d28408fea054473764d2682b/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/11906ae3862d8b13836880eeca248a32ae1554f5/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/08399a4e7c51d7f6d28408fea054473764d2682b/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -1532,7 +1532,9 @@ queues the bytes (copied, or borrowed with `ANOLE_BODY_BORROW`: `ANOLE_EV_SENT`
 follows) and returns. `ANOLE_BUSY`: taken, but more than
 `tcp.write_high_water` bytes wait, so write no more until
 `ANOLE_EV_WRITABLE` on `c`. `ANOLE_E_AGAIN`: not taken, past `tcp.write_max`
-(`ANOLE_EV_WRITABLE` follows). `ANOLE_NET_F_FRAME` adds the listener's
+(`ANOLE_EV_WRITABLE` follows). `ANOLE_E_TOOBIG`: one write larger than
+`tcp.write_max` (with its framing), never taken, so no `ANOLE_EV_WRITABLE`
+follows for it. `ANOLE_NET_F_FRAME` adds the listener's
 framing around the bytes; `ANOLE_NET_F_END` ends this side after them (`len`
 may be 0), with TLS close_notify and a FIN. After this side ended, a write is
 `ANOLE_E_INVALID` ("Ended"). `anole_net_close(c, how)` closes gracefully
@@ -1552,7 +1554,8 @@ slow consumer cannot fill a core's ring.
 (`sendmmsg`). `from.family` 0 lets the system pick the source; a received
 datagram's `local` answers from the address it reached. `ANOLE_BUSY` means the
 queue is past half full; `ANOLE_E_AGAIN` that none was taken
-(`ANOLE_EV_WRITABLE` on `u` follows). `anole_net_udp_find(s, "game", &u)` gives
+(`ANOLE_EV_WRITABLE` on `u` follows); `ANOLE_E_TOOBIG` that their bytes
+together are over `udp.send_queue` (never taken). `anole_net_udp_find(s, "game", &u)` gives
 the first socket of a UDP listener, to send without having received. Datagrams
 are unreliable: one the kernel refuses is dropped and counted in
 `anole_stats.udp_datagrams_dropped`.
@@ -1709,7 +1712,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/11906ae3862d8b13836880eeca248a32ae1554f5/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/08399a4e7c51d7f6d28408fea054473764d2682b/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
