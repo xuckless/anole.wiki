@@ -94,7 +94,9 @@ Any other handler of this shape is typed:
   status 200 or the type's own: `anole.Created(T)` (201, with an optional
   `Location`: `return .{ .value = todo, .location = "/todos/7" }`),
   `anole.Accepted(T)` (202) and `anole.WithStatus(.status, T)` for any 2xx. A
-  handler that takes `res` and changed `res.status` keeps its status.
+  handler that takes `res` and changed `res.status` keeps its status. With
+  `T = void` (`anole.WithStatus(.no_content, void)`, `anole.Created(void)`,
+  `anole.Accepted(void)`) only the status (and `Location`) is sent, no body.
 - **Void.** A typed handler that takes `res` answers itself; one that does
   not, answers 204.
 - **Errors.** Returned errors map as for any handler (`error.NotFound`, a
@@ -745,7 +747,17 @@ const App = struct {
 `methodNotAllowed` has the same signature as `notFound`, and finds `Allow`
 already set. `uncaughtError` comes before `error_handler`; either replaces
 the built-in mapping unless it calls `anole.defaultError`. An error answered
-with a 4xx is logged at `debug`, one answered with a 5xx at `err`. A `Ctx`
+with a 4xx is logged at `debug`, one answered with a 5xx at `err`.
+
+The built-in middlewares refuse a request the same way: `auth.RequireJwt`,
+`auth.apikey.Middleware`, `auth.rbac.Require`, `auth.csrf.Middleware` and
+`ratelimit.Middleware` set their protocol headers (`WWW-Authenticate`,
+`Retry-After`, `RateLimit-*`) and return a status-named error
+(`error.Unauthorized`, `error.Forbidden`, `error.BadRequest`,
+`error.TooManyRequests`), so their answers follow `ServerOptions.errors` and
+reach `uncaughtError` and `error_handler` with those headers kept. Their 503s
+and 500s (a key store or limiter that failed) are logged by the middleware
+and answered with `res.fail`, in the same format. A `Ctx`
 can also declare `dispatch(self, action, req, res)` to wrap every handler
 call.
 
@@ -797,7 +809,7 @@ returns.
 For several calls at once, use `req.io.concurrent` and await each future, or
 cancel it on the way out after an error. Those tasks may run on other
 executors and the request's arena is not thread-safe, so give each one memory
-of its own. [examples/io](https://github.com/xuckless/anole/blob/c36cca065f4784c00f3c4fc6f6979a51fad6fd16/examples/io/main.zig) makes two outbound
+of its own. [examples/io](https://github.com/xuckless/anole/blob/6284fd4c030e72ef80c3af221819b768e3e8699f/examples/io/main.zig) makes two outbound
 requests in parallel this way and reads files through the `Io`
 (`zig build run-io`).
 
