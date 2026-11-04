@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/28398433b5c78a272067ce9869d3d2dc6709a7cc/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/2e7200e87625e62bb110c5742ce462bca468f396/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/28398433b5c78a272067ce9869d3d2dc6709a7cc/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/2e7200e87625e62bb110c5742ce462bca468f396/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/28398433b5c78a272067ce9869d3d2dc6709a7cc/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/2e7200e87625e62bb110c5742ce462bca468f396/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -731,6 +731,8 @@ none.
 | `limits.max_connections` | 0 | `limits.max_connections` (0: the open-file limit) |
 | `limits.max_requests_per_connection` | null | `limits.max_requests_per_connection` |
 | `limits.ws_max_message` | 1048576 | `limits.ws_max_message` |
+| `limits.max_websockets` | null | `limits.max_websockets` (null: no cap; past it an upgrade gets 503 with Retry-After) |
+| `admission.enabled`, `util_enter`, `util_exit`, `sustain`, `min_shed_ms`, `lag_enter_ms`, `retry_after_s` | true, 0.85, 0.8, 3, 5000, 25, [5, 15] | `admission.*`, the WebSocket admission gate ([Server](Server#overload)); a refused upgrade on an `"accept": "consumer"` route never reaches the consumer |
 | `proxy.trusted`, `trusted_hops`, `trust_forwarded_proto`, `trust_forwarded_host` | null, 0, true, false | `proxy.*` |
 | `environment`, `deployment`, `error_detail` | null, null, null | `environment`, `deployment`, `error_detail` (null: `ANOLE_ENV` else production; `ANOLE_DEPLOYMENT` else standalone; on in development) |
 | `listeners[].address`, `port`, `proxy_protocol` | null, null, null | `Listener.*` (null: the deployment's default: `127.0.0.1`, 8080 or `$PORT`, off or on under `anole_lb`) |
@@ -765,6 +767,7 @@ Zig options with no key, and why:
 | `process`, `restart_timeout` | embedded mode: no hand-off, SIGUSR2, LISTEN_FDS or sd_notify |
 | `blocking` | the ABI starts a pool when SQLite is configured |
 | `client` | no outbound client in the ABI |
+| `admission.window` | 1 s; the A/B and the metrics assume it |
 | `websocket.UpgradeOptions.max_message_size`, `timeout`, `deflate`, `drain_reason` | `limits.ws_max_message` applies to every socket; sockets have no deadline of their own; permessage-deflate runs on its defaults; the drain's close carries the default reason |
 | `websocket.UpgradeOptions.headers` | Zig only: the consumer passes headers per `anole_ws_accept` |
 
@@ -1714,7 +1717,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/28398433b5c78a272067ce9869d3d2dc6709a7cc/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/2e7200e87625e62bb110c5742ce462bca468f396/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
