@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/fa8ae55ba32fca3089541aeef23cab3fe81d9e90/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/420a2744f0513b3a6a0cb02e9c458c3fefb98f9b/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/fa8ae55ba32fca3089541aeef23cab3fe81d9e90/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/420a2744f0513b3a6a0cb02e9c458c3fefb98f9b/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/fa8ae55ba32fca3089541aeef23cab3fe81d9e90/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/420a2744f0513b3a6a0cb02e9c458c3fefb98f9b/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -317,7 +317,7 @@ parameters, metadata) are reached through the offset stored in the record.
 | (127-131) | reserved for storage and mail | | |
 | `ANOLE_EV_CONSOLE_CLOSED` (132) | `anole_console_closed_event`: the in-process console closed (`reason`: `ANOLE_CONSOLE_QUIT`, `_INTERRUPT`, `_RESTARTING`); only after `anole_console_open` | 0 | none: resume reading stdin |
 | (133-135) | reserved for the console | | |
-| `ANOLE_EV_DRAINING` (41) | `anole_event`: `anole_server_drain` was called; once per consumer, before sockets get 1001 or requests are cut: finish long polls and event streams | 0 | none |
+| `ANOLE_EV_DRAINING` (41) | `anole_event`: the drain started, whatever started it (`anole_server_drain`, the console, a signal under `ANOLE_SERVER_SIGNALS`, a restart's hand-off); once per consumer (queued already when `anole_server_drain` returns), before sockets get 1001 or requests are cut: finish long polls and event streams | 0 | none |
 
 The numbers are allocated once and frozen: 0 none; 1-11 core; 12-19 gRPC;
 20-29 WebTransport; 30-39 database; 40-49 HTTP and WebSocket additions;
@@ -1570,8 +1570,8 @@ programmer error. Input Anole reads after the close is dropped (records
 already posted still come). The connection closes once the peer ends its
 side, or 2 s after this side ended (the queue written, TLS close_notify,
 FIN); writing the queue is bounded by `tcp.write_timeout_ms`. A connection
-idle long enough to have parked (`timeouts.idle_park_ms`) is closed at once
-instead, without waiting for its queue. `ANOLE_EV_NET_CLOSE` is posted once
+idle long enough to have parked (`timeouts.idle_park_ms`) is closed the same
+way, after its queue. `ANOLE_EV_NET_CLOSE` is posted once
 the connection's reading side lets go: one waiting for read credit (a
 consumer that stopped polling) holds it until the consumer polls or
 `timeouts.shutdown_ms` passes. A connection the consumer closed or reset
@@ -1584,12 +1584,11 @@ goodbye, set `"close_on_drain": false` on the listener's `tcp`: its
 connections stay open through the drain until the consumer closes them
 (after `ANOLE_EV_DRAINING`), or `timeouts.shutdown_ms` closes them with
 `ANOLE_NET_CLOSED_DRAIN`, as `node:net`'s `server.close()` leaves its
-sockets. Either way a connection that has parked (no input for
-`timeouts.idle_park_ms`) is closed at drain start. Known gap: a connection whose write side the consumer already
-ended (`ANOLE_NET_F_END`), whose peer then sends nothing, and that read input
-within `timeouts.idle_park_ms` before the drain is not closed by it; it stays
-until the peer sends or ends, `tcp.idle_timeout_ms` or `tcp.lifetime_ms`, or
-`timeouts.shutdown_ms`.
+sockets. Parked connections (no input for `timeouts.idle_park_ms`) are no
+exception either way. A connection whose write
+side the consumer already ended (`ANOLE_NET_F_END`) is closed by the drain
+too: its FIN went already, so the 2 s wait for the peer starts at once (as for
+`ANOLE_NET_CLOSE_GRACEFUL` after `ANOLE_NET_F_END`).
 
 **Read credit.** A connection posts at most `tcp.read_ahead` bytes the
 consumer has not polled yet; the rest waits in the kernel. One fast peer and a
@@ -1758,7 +1757,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/fa8ae55ba32fca3089541aeef23cab3fe81d9e90/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/420a2744f0513b3a6a0cb02e9c458c3fefb98f9b/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
