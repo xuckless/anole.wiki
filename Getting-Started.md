@@ -23,7 +23,7 @@ Or build the same thing by hand:
 
 You need Zig 0.17 (`zig version` prints `0.17.0`) on macOS or Linux, and
 nothing else: Anole's build fetches and compiles its C libraries (BoringSSL,
-nghttp2 and the rest) itself.
+ngtcp2 and the rest) itself.
 
 ```sh
 mkdir api && cd api
@@ -50,7 +50,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB, Redis, NATS and Kafka (the
-[build flags](https://github.com/xuckless/anole/blob/3ed9209f7718e9bb54d4d05287e80ec315ce4734/README.md#build-flags)); `.features = .{ .postgres = false }`
+[build flags](https://github.com/xuckless/anole/blob/eed0d630ea0ade770a50715b78eac60debe59d75/README.md#build-flags)); `.features = .{ .postgres = false }`
 turns single features on or off over the preset, like Anole's own
 `-D<feature>` flags.
 

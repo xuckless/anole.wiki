@@ -72,7 +72,7 @@ pub const zio_options = anole.zio_options; // .{ .scheduling = .pinned, .fast_ac
 zio reads it at compile time, as std reads `std_options`. Pinned scheduling
 runs many executors (OS threads), and a task never leaves the executor that
 started it. Anole relies on that: a connection and every task it spawns stay
-on one thread, so nghttp2 sessions, BoringSSL's per-thread error queue and
+on one thread, so BoringSSL's per-thread error queue and
 zig-protobuf's thread-locals need no locking. Anole builds zio with pinned
 scheduling as the default, so the declaration can be left out; a root file
 that declares work stealing fails to compile, with a message that says what
@@ -1373,7 +1373,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/3ed9209f7718e9bb54d4d05287e80ec315ce4734/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/eed0d630ea0ade770a50715b78eac60debe59d75/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
