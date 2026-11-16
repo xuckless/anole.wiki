@@ -1373,7 +1373,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/eed0d630ea0ade770a50715b78eac60debe59d75/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
