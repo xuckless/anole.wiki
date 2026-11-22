@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/61803e50c77f45abd15ad8630c284f2adfc07a68/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/61803e50c77f45abd15ad8630c284f2adfc07a68/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/61803e50c77f45abd15ad8630c284f2adfc07a68/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -469,6 +469,7 @@ Bindings may switch on it; tokens are only ever added.
 | `UnknownCheck` | `ANOLE_E_INVALID` | `anole_server_set_ready` |
 | `InvalidEnvironmentVariable`, `ProxyProtocolNoPeers` | `ANOLE_E_CONFIG` | `anole_server_create` (`ANOLE_ENV`, `ANOLE_DEPLOYMENT`, `PORT`, `AWS_LAMBDA_*`, `ANOLE_LAMBDA_INVOKE_MODE`; `proxy_protocol` with an empty `proxy.trusted`) |
 | `LambdaRuntimeApiMissing`, `LambdaNotBuilt` | `ANOLE_E_CONFIG` | `anole_server_create` (`deployment` lambda with no Runtime API, or a build without `-Dlambda`) |
+| `IoUringRequired` | `ANOLE_E_CONFIG` | `anole_server_start` (`io_engine` "io_uring" on a runtime that fell back to epoll, or off Linux) |
 | `SnapStartUnsupported` | `ANOLE_E_CONFIG` | `anole_server_start` (a function published with SnapStart) |
 | `LambdaRuntimeApiFailed` | `ANOLE_E_SYSTEM` | `anole_server_start` / `anole_server_wait` (the Runtime API failed; Lambda starts a new environment) |
 | `NotSse`, `WrongWatchKind`, `UnknownWatch` | `ANOLE_E_STATE`, `ANOLE_E_STATE`, `ANOLE_E_INVALID` | `anole_sse_accept` on a request that is no SSE subscription; `anole_watch_ack` on a watch that is not a Redis stream group with manual acks; `anole_watch_find` |
@@ -748,6 +749,7 @@ none.
 | `errors` | "auto" | `errors` ("auto", "json", "text") |
 | `routes[].websocket.accept`, `subprotocols`, `compression`, `close_on_drain`, `origins` | "auto", [], true, true, [] | `websocket.UpgradeOptions` (`subprotocols`, `compression`, `close_on_drain`, `allowed_origins`); `accept` is the ABI's own: "consumer" hands each handshake to the application |
 | `executors` | 0 | `executors` (0 is `.auto`, n is `.exact(n)`) |
+| `io_engine` | `"auto"` | `io_engine` (`"auto"` or `"io_uring"`; the latter fails the start when io_uring is not what runs) |
 | `databases[].timeout_ms` | 30000 | the connectors' `timeout` (0 is null: none); also a transaction's bound when its `timeout_ms` is 0 |
 | `databases[].mongodb.max_connections`, `databases[].sqlite.ping_timeout_ms` | null (100), 2000 | `mongodb.Options.max_connections`, `sqlite.Options.ping_timeout` |
 | `lambda.*` | see [Lambda](#lambda) | `lambda.*` (durations as `_ms`) |
@@ -1757,7 +1759,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/61803e50c77f45abd15ad8630c284f2adfc07a68/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 

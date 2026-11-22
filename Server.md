@@ -194,6 +194,7 @@ interface), `":3000"`, or `"127.0.0.1:3000"` (this machine only).
 | `errors` | `.auto` | Error answers as text or `{"error":"..."}`: by the request's `Accept` (`.auto`), or always `.json` or `.text`. See [Routing](Routing#error-handling). |
 | `error_handler` | `null` | A function that answers handler errors, with `anole.defaultError` to fall back on. |
 | `executors` | `.auto` | One per CPU (cgroup-aware), or `.exact(n)`. |
+| `io_engine` | `.auto` | `.auto`: io_uring on Linux, epoll when the kernel refuses a ring (the startup line names the cause). `.io_uring`: refuse to start on epoll, with the cause in the error; off Linux always refused. |
 | `max_stack_size` | 1 MiB (4 MiB on Windows) | The most stack a connection's coroutine may grow to. |
 | `raise_fd_limit` | true | Raise the soft open-file limit to the hard one at `init`; see [Many connections](#many-connections). |
 | `signals` | true | Whether `run` handles SIGINT, SIGTERM and SIGHUP. |
@@ -1373,7 +1374,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/4f3ebd1e43d8e5b1a7f8459cdb10442400e9fcb3/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/61803e50c77f45abd15ad8630c284f2adfc07a68/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
