@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -1493,7 +1493,7 @@ batch not answered within `rebalance_timeout_ms` goes stale (answering it is
 offsets are not committed). `ANOLE_EV_KAFKA_ASSIGN` follows the join.
 `anole_kafka_group_close` (or `anole_handle_release`) commits the done batches
 and leaves the group; `ANOLE_EV_KAFKA_GROUP_END` says it is over
-(`ANOLE_BROKER_END_CLOSED`, `_DRAINED` when `anole_server_drain` ended it,
+(`ANOLE_BROKER_END_CLOSED`, `_DRAINED` when the drain ended it,
 `_FAILED`). At the stop, groups end without events.
 
 `anole_kafka_find` looks a broker up by name and `anole_kafka_index` gives
@@ -1689,7 +1689,7 @@ run, `ANOLE_EV_JOB_CANCEL` says why (`ANOLE_JOB_CANCEL_TIMEOUT`, `_ADMIN`,
 `_LEASE_LOST`, `_DRAIN`) and the handle is over (`anole_job_finish` answers
 `ANOLE_E_GONE`). `anole_jobs_stop` ends a worker once its jobs are over
 (`ANOLE_EV_JOB_WORKER_END`; jobs it is handed meanwhile go back after a
-second); `anole_server_drain` stops them all (`ANOLE_JOB_WORKER_DRAINED`).
+second); the drain (however it started) stops them all (`ANOLE_JOB_WORKER_DRAINED`).
 
 **Admin.** `anole_jobs_admin` takes one JSON request and answers with
 `ANOLE_EV_JOBS_RESULT`, whose `json` is the answer and `http_status` what the
@@ -1759,7 +1759,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
