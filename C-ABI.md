@@ -6,11 +6,11 @@ thread, a Python event loop, a C program) that answers by handle. The
 bindings (`anole-node`, `anole-py`) are built on it; this guide is for
 whoever writes one, or uses Anole from C.
 
-The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.h): every function
+The contract is [`include/anole.h`](https://github.com/xuckless/anole/blob/dcd5cdf39cf5c78071016822905e2b9a8d9a3d6d/include/anole.h): every function
 there says who owns what and for how long. The configuration's schema is
-[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.schema.json), and every
+[`include/anole.schema.json`](https://github.com/xuckless/anole/blob/dcd5cdf39cf5c78071016822905e2b9a8d9a3d6d/include/anole.schema.json), and every
 record, constant, event and handle kind is described by
-[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.abi.json), which bindings
+[`include/anole.abi.json`](https://github.com/xuckless/anole/blob/dcd5cdf39cf5c78071016822905e2b9a8d9a3d6d/include/anole.abi.json), which bindings
 generate their parsers from. This guide describes the ABI that ships with
 the Anole release it belongs to; `ANOLE_ABI_VERSION` in `anole.h` is the
 number, and the ABI changes before 1.0 (see
@@ -774,7 +774,7 @@ Zig options with no key, and why:
 | `blocking` | the ABI starts a pool when SQLite is configured |
 | `client` | no outbound client in the ABI |
 | `admission.window` | 1 s; the A/B and the metrics assume it |
-| `websocket.UpgradeOptions.max_message_size`, `timeout`, `deflate`, `drain_reason` | `limits.ws_max_message` applies to every socket; sockets have no deadline of their own; permessage-deflate runs on its defaults; the drain's close carries the default reason |
+| `websocket.UpgradeOptions.max_message_size`, `timeout`, `deflate`, `drain_reason`, `close_timeout` | `limits.ws_max_message` applies to every socket; sockets have no deadline of their own; permessage-deflate runs on its defaults; the drain's close carries the default reason and 5 s close-handshake timeout |
 | `websocket.UpgradeOptions.headers` | Zig only: the consumer passes headers per `anole_ws_accept` |
 
 The middleware keys follow the same rule for durations: `jwt.leeway_ms`
@@ -1759,7 +1759,7 @@ Without `access_key_id` and `secret_access_key` the AWS credential chain runs wh
 
 **serve and put_body.** `anole_s3_serve(s3, req, key, opts, user_data)` answers the request itself (Range and `If-*` from the request, status and headers passed through, the body streamed by Anole). With `ANOLE_S3_F_PASS_NOT_FOUND` a missing key leaves the request owed and posts a result (op `SERVE`, class NOT_FOUND) so the consumer can answer with its own 404; `ANOLE_S3_F_REPORT` posts a result when the serve is done. `anole_s3_put_body(s3, req, key, opts, user_data)` stores the request's body (inline or streamed) without it passing through the consumer; the request stays owed and the consumer answers it after the `PUT_BODY` result.
 
-Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/d274b2b7806e56aa03ad623f41054d91325ee775/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
+Records: `anole_s3_options`, `anole_s3_get_options`, `anole_s3_put_options`, `anole_s3_list_options`, `anole_s3_presign_options` and `anole_s3_part` take a leading `size` like the database options; `anole_s3_result_event`, `anole_s3_entry`, `anole_s3_failure` and `anole_s3_data_event` are in [anole.h](https://github.com/xuckless/anole/blob/dcd5cdf39cf5c78071016822905e2b9a8d9a3d6d/include/anole.h). Server drain stops new uploads; those in flight finish. The stop aborts every upload and ends no more events.
 
 ## Mail
 
