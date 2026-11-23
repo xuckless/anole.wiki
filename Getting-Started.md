@@ -50,7 +50,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB, Redis, NATS and Kafka (the
-[build flags](https://github.com/xuckless/anole/blob/a809630c3e873ac600e086425f55b83125bfa600/README.md#build-flags)); `.features = .{ .postgres = false }`
+[build flags](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/README.md#build-flags)); `.features = .{ .postgres = false }`
 turns single features on or off over the preset, like Anole's own
 `-D<feature>` flags.
 

@@ -401,7 +401,7 @@ log, metrics and tracing ([Observability](Observability)).
 Fields starting with `_` (`req._parser`, `res._conn`, ...) and
 `X.internal` / `X.Driver` declarations are Anole's: the engines use them, and
 they change without notice. Ask `res.headersSent()` rather than reading
-`res._headers_written`; `ws.httpVersion()` and `ws.isClosed()` rather than a
+`res._phase`; `ws.httpVersion()` and `ws.isClosed()` rather than a
 socket's internals.
 
 | Field or method | What it holds |
@@ -715,7 +715,9 @@ two, is a 400 (RFC 9112).
 
 `response.max_header_count` (64) caps the headers a response can carry,
 those the server adds included; past it `res.header` fails with
-`TooManyHeaders`. `res.addHeader` adds one that may repeat (`Vary`,
+`TooManyHeaders`; a response whose table is full still goes out, without
+the Content-Type the server would have added (a `res.content_type` that does
+not fit logs a warning). `res.addHeader` adds one that may repeat (`Vary`,
 `Link`). Both tables start with room for 16 and grow to their limits, so
 add response headers through `res.header` and `res.addHeader` rather than
 to `res.headers` directly, which only has the room it has grown to. HTTP/2's limits are in `ServerOptions.http2`
@@ -863,7 +865,7 @@ For several calls at once, use `req.io.concurrent` and await each future, or
 cancel it on the way out after an error. Those tasks may run on other
 executors and the request's arena is not thread-safe (it belongs to the
 handler's task; Debug builds panic when two tasks allocate from it at once),
-so give each one memory of its own. [examples/io](https://github.com/xuckless/anole/blob/a809630c3e873ac600e086425f55b83125bfa600/examples/io/main.zig) makes two outbound
+so give each one memory of its own. [examples/io](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/examples/io/main.zig) makes two outbound
 requests in parallel this way and reads files through the `Io`
 (`zig build run-io`).
 

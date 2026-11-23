@@ -250,7 +250,7 @@ pinned, every deadline is exact.
 `request`: `require_host` (true), `decompress` (true) and `keep_buffers`
 (false). `response`: `write_buffer_size` (16 KiB), `date` (true),
 `default_content_type` (`.text`), `max_header_count` (64) and
-`brotli_quality` (4).
+`brotli_quality` (4). A response that fills `max_header_count` is sent without its default Content-Type rather than dropped.
 
 You get the listeners you name. `.{}` alone leaves them to `listen` or
 `listenTls`, and `run` then serves cleartext HTTP on 127.0.0.1:8080;
@@ -1374,7 +1374,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/a809630c3e873ac600e086425f55b83125bfa600/README.md#build-flags). Choose the profile where you add the
+[table](https://github.com/xuckless/anole/blob/15acc62ccfa6c37f00fd3a67a363f27acedbd1a2/README.md#build-flags). Choose the profile where you add the
 dependency:
 
 ```zig
