@@ -29,10 +29,10 @@ ngtcp2 and the rest) itself.
 mkdir api && cd api
 zig init
 rm src/root.zig
-zig fetch --save git+https://github.com/xuckless/anole#v0.6.1
+zig fetch --save git+https://github.com/xuckless/anole#v0.7.0
 ```
 
-(`#v0.6.1` is the latest release; a later tag or a commit works the same way.)
+(`#v0.7.0` is the latest release; a later tag or a commit works the same way.)
 
 Replace the `build.zig` that `zig init` wrote with this one:
 
@@ -50,7 +50,7 @@ pub fn build(b: *std.Build) void {
 `addApp` makes the executable, gives it the `anole` module, installs it and
 adds `zig build run`. `-Doptimize` and `-Dtarget` work as usual, and
 `.profile = .web` leaves out HTTP/3, gRPC, MongoDB, Redis, NATS and Kafka (the
-[build flags](https://github.com/xuckless/anole/blob/fa824280c40f52fa80cbb2bd04a1ab0c9626c12f/README.md#build-flags)); `.features = .{ .postgres = false }`
+[build flags](https://github.com/xuckless/anole/blob/e309a804bbfd9a5ad07d83681b0def0f12b2a036/README.md#build-flags)); `.features = .{ .postgres = false }`
 turns single features on or off over the preset, like Anole's own
 `-D<feature>` flags.
 
