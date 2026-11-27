@@ -1376,7 +1376,7 @@ for arm64 and x86_64. See [Lambda](Lambda).
 Each bundled library sits behind a flag. `-Dprofile=minimal|web|full`
 (default `full`) sets them all, and single flags such as `-Dtls=none` or
 `-Dhttp3=false` override it; the README has the
-[table](https://github.com/xuckless/anole/blob/06a7ae07c8ee5ee84dd999d4dafeddae39105507/README.md#build-flags). Choose them in `addApp`:
+[table](https://github.com/xuckless/anole/blob/fa824280c40f52fa80cbb2bd04a1ab0c9626c12f/README.md#build-flags). Choose them in `addApp`:
 
 ```zig
 const app = @import("anole").addApp(b, .{
